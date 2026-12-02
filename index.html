@@ -89,7 +89,19 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    z-index: 1;
     padding-bottom: 82px;
+  }
+
+  /* ---------- 背景漂浮装饰 ---------- */
+  .bg-deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-deco span {
+    position: absolute; bottom: -50px; font-size: 28px; opacity: .13;
+    animation: floatDecor 20s linear infinite;
+  }
+  @keyframes floatDecor {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-115vh) rotate(360deg); }
   }
 
   /* ---------- 顶部 ---------- */
@@ -123,8 +135,18 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 0 var(--coral-dark);
     animation: bob 2.6s ease-in-out infinite; flex-shrink: 0;
+    cursor: pointer; user-select: none;
   }
+  .mascot:active { transform: scale(.9); }
+  .mascot.wiggle { animation: wiggle .5s ease; }
   @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+  @keyframes wiggle {
+    0% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(-14deg) scale(1.12); }
+    50% { transform: rotate(12deg) scale(1.18); }
+    75% { transform: rotate(-9deg) scale(1.1); }
+    100% { transform: rotate(0) scale(1); }
+  }
   .bubble {
     flex: 1; background: var(--surface); border-radius: 16px 16px 16px 6px;
     padding: 9px 13px; font-size: 13px; font-weight: 600; color: var(--text);
@@ -151,6 +173,8 @@
   /* ---------- 内容区 ---------- */
   #listPanel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   main { flex: 1; padding: 6px 14px 20px; overflow-y: auto; }
+  .view-enter { animation: viewIn .28s ease; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .empty { text-align: center; color: var(--text-soft); padding: 44px 20px; font-size: 14px; }
   .empty .big {
     font-size: 64px; margin-bottom: 12px; display: inline-block; animation: bob 2.6s ease-in-out infinite;
@@ -223,6 +247,13 @@
   .ov-cell .v { font-size: 17px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; color: var(--text); }
   .mom { margin-top: 11px; font-size: 12px; color: var(--text-soft); font-weight: 600; }
 
+  .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ach-cell {
+    background: var(--surface-2); border-radius: 14px; padding: 12px 6px 10px; text-align: center; border: 2px solid var(--border);
+  }
+  .ach-num { font-size: 22px; font-weight: 800; color: var(--coral); font-variant-numeric: tabular-nums; }
+  .ach-label { font-size: 10px; color: var(--text-soft); margin-top: 3px; font-weight: 600; }
+
   .trend { display: flex; align-items: flex-end; gap: 2px; padding-top: 8px; }
   .bar-col {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0;
@@ -255,7 +286,7 @@
     position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     width: calc(100% - 24px); max-width: 496px;
     background: var(--surface); border: 3px solid var(--border); border-radius: 24px;
-    display: flex; padding: 6px; box-shadow: 0 5px 0 var(--edge);
+    display: flex; padding: 6px; box-shadow: 0 5px 0 var(--edge); z-index: 10;
   }
   nav .tab {
     flex: 1; border: none; background: none; cursor: pointer;
@@ -337,7 +368,7 @@
   }
   .save-btn {
     width: 100%; border: 3px solid var(--surface); background: linear-gradient(135deg, #FF8F6B, #FF6B4A);
-    color: #fff; padding: 15px; border-radius: 18px; font-size: 17px; font-weight: 800;
+    color: #fff; padding: 15px; border-radius: 18px; font-size: 17px; font-weight:800;
     cursor: pointer; margin-top: 8px; letter-spacing: 2px; box-shadow: 0 5px 0 var(--coral-dark);
     transition: transform .12s, box-shadow .12s;
   }
@@ -400,6 +431,15 @@
 </style>
 </head>
 <body>
+<div class="bg-deco" aria-hidden="true">
+  <span style="left:6%; animation-duration:22s; animation-delay:0s">💰</span>
+  <span style="left:20%; animation-duration:18s; animation-delay:2.5s">🍃</span>
+  <span style="left:38%; animation-duration:24s; animation-delay:1.2s">✨</span>
+  <span style="left:58%; animation-duration:19s; animation-delay:3.8s">🪙</span>
+  <span style="left:76%; animation-duration:21s; animation-delay:0.8s">⭐</span>
+  <span style="left:90%; animation-duration:20s; animation-delay:2s">🌸</span>
+</div>
+
 <div id="app">
   <header>
     <div class="month-nav">
@@ -408,7 +448,7 @@
       <button class="nav-arrow" id="nextMonth">›</button>
     </div>
     <div class="mascot-row">
-      <div class="mascot" id="mascot">🐷</div>
+      <div class="mascot" id="mascot" title="戳戳我">🐷</div>
       <div class="bubble" id="mascotBubble">来记第一笔账吧！📝</div>
     </div>
     <div class="summary">
@@ -489,6 +529,19 @@
 
   var COLORS = ['#FF7A59','#FFC93C','#3EC6A0','#FF8FA3','#B5A6E8','#5BB8E8','#F6A5C0','#7ED6A5','#F9C74F','#90BE6D','#F9844A','#43AA8B'];
 
+  var MASCOT_LINES = [
+    '今天也要元气满满哦！🌈',
+    '省下的钱会变成好运～🍀',
+    '记账让我变得更富有啦！💪',
+    '你是最棒的理财小能手！🏆',
+    '每记一笔，离梦想更近一步 ✨',
+    '钱钱喜欢你认真记账的样子！😍',
+    '存钱罐肚子又鼓了一点～🐷',
+    '周末犒劳一下自己吧 🎁',
+    '记得喝水，也记得记账 💧',
+    '你的钱钱在说：谢谢你～🪙'
+  ];
+
   var txs = [];
   var currentMonth = '';
   var currentTab = 'list';
@@ -517,13 +570,17 @@
     return d.getFullYear() + '-' + m + '-' + day;
   }
   function fmt(n) { return '¥' + Number(n).toFixed(2); }
+  function moneyStr(v) { return (v < 0 ? '-' : '') + '¥' + Math.abs(v).toFixed(2); }
   function monthStr(y, m) { return y + '-' + String(m).padStart(2,'0'); }
   function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+  function dateStr(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
 
   function $(id) { return document.getElementById(id); }
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+    clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
 
   function catOf(t) {
@@ -531,18 +588,69 @@
            || { name: '其他', emoji: '📦', bg: '#F0E9E2' };
   }
 
-  function confetti() {
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function confetti(n) {
+    n = n || 16;
     var emojis = ['🎉','✨','⭐','💰','💸','🌈','🎊','🪙'];
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < n; i++) {
       var s = document.createElement('div');
       s.className = 'confetti';
       s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
       s.style.left = (12 + Math.random() * 76) + '%';
-      s.style.animationDelay = (Math.random() * 0.25) + 's';
+      s.style.animationDelay = (Math.random() * 0.3) + 's';
       s.style.fontSize = (20 + Math.random() * 16) + 'px';
       document.body.appendChild(s);
       (function(el){ setTimeout(function(){ el.remove(); }, 1400); })(s);
     }
+  }
+
+  // ---------- 金额滚动 ----------
+  function animateMoney(el, end) {
+    var start = parseFloat(el.getAttribute('data-val'));
+    if (isNaN(start)) start = 0;
+    end = Math.round(end * 100) / 100;
+    var token = (el._anim = (el._anim || 0) + 1);
+    if (start === end) { el.textContent = moneyStr(end); el.setAttribute('data-val', end); return; }
+    var dur = 480, t0 = null;
+    function step(ts) {
+      if (el._anim !== token) return;
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      var v = start + (end - start) * e;
+      el.textContent = moneyStr(v);
+      if (p < 1) requestAnimationFrame(step);
+      else { el.textContent = moneyStr(end); el.setAttribute('data-val', end); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---------- 吉祥物 ----------
+  function mascotTap() {
+    var mascot = $('mascot');
+    mascot.classList.remove('wiggle');
+    void mascot.offsetWidth;
+    mascot.classList.add('wiggle');
+    $('mascotBubble').textContent = MASCOT_LINES[Math.floor(Math.random() * MASCOT_LINES.length)];
+    if (Math.random() < 0.4) confetti(6);
+    vibrate(15);
+  }
+
+  function computeStreak() {
+    var has = {};
+    txs.forEach(function(t){ has[t.date] = true; });
+    var cursor = new Date();
+    var todayS = dateStr(cursor);
+    if (!has[todayS]) cursor.setDate(cursor.getDate() - 1);
+    var streak = 0;
+    while (has[dateStr(cursor)]) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
   }
 
   // ---------- 主题 ----------
@@ -580,9 +688,9 @@
 
   function renderAll() {
     var s = summaryOf();
-    $('sumExpense').textContent = fmt(s.expense);
-    $('sumIncome').textContent = fmt(s.income);
-    $('sumBalance').textContent = (s.balance < 0 ? '-¥' + Math.abs(s.balance).toFixed(2) : fmt(s.balance));
+    animateMoney($('sumExpense'), s.expense);
+    animateMoney($('sumIncome'), s.income);
+    animateMoney($('sumBalance'), s.balance);
     $('sumBalance').style.color = s.balance < 0 ? 'var(--expense)' : 'var(--income)';
     mascotUpdate(s);
     renderList();
@@ -790,6 +898,14 @@
       '<div class="mom">' + momChange() + '</div>' +
       '</div>';
 
+    var streak = computeStreak();
+    html += '<div class="stat-card"><h3>🏆 我的成就</h3>' +
+      '<div class="ach-grid">' +
+        '<div class="ach-cell"><div class="ach-num">' + streak + '</div><div class="ach-label">🔥 连续记账(天)</div></div>' +
+        '<div class="ach-cell"><div class="ach-num">' + monthTxs.length + '</div><div class="ach-label">📒 本月笔数</div></div>' +
+        '<div class="ach-cell"><div class="ach-num">' + txs.length + '</div><div class="ach-label">💰 累计笔数</div></div>' +
+      '</div></div>';
+
     html += '<div class="stat-card"><h3>📈 每日支出</h3>' + dailyTrend() + '</div>';
     html += '<div class="stat-card"><h3>🛒 支出分类</h3>' + donutBlock(expTxs, EXPENSE_CATS) + '</div>';
     html += '<div class="stat-card"><h3>💰 收入分类</h3>' + donutBlock(incTxs, INCOME_CATS) + '</div>';
@@ -958,26 +1074,36 @@
 
     var monExp = txs.filter(function(t){ return t.date.slice(0,7) === date.slice(0,7) && t.type === 'expense'; })
                     .reduce(function(a,t){ return a + t.amount; }, 0);
-    if (budget > 0 && monExp > budget) {
+    var streak = computeStreak();
+    var confettiCount = isNew ? (editingType === 'income' ? 20 : (amt >= 500 ? 28 : 16)) : 10;
+
+    if (streak === 7 || streak === 30 || streak === 100 || streak === 365) {
+      toast('🔥 连续记账 ' + streak + ' 天！超棒！');
+      confettiCount = 30;
+    } else if (budget > 0 && monExp > budget) {
       toast('⚠️ 本月支出已超预算');
     } else {
       toast(isNew ? (editingType === 'expense' ? '支出' : '收入') + '记好啦 🎉' : '已更新 ✨');
     }
 
+    vibrate([12, 40, 12]);
     setMonth(Number(date.slice(0,4)), Number(date.slice(5,7)));
     closeSheet();
-    confetti();
+    confetti(confettiCount);
   }
 
   // ---------- 事件绑定 ----------
   function switchTab(tab) {
     currentTab = tab;
-    $('listPanel').style.display = tab === 'list' ? '' : 'none';
-    $('statView').style.display = tab === 'stat' ? '' : 'none';
-    $('setView').style.display = tab === 'set' ? '' : 'none';
+    var map = { list: 'listPanel', stat: 'statView', set: 'setView' };
+    ['listPanel','statView','setView'].forEach(function(id) {
+      $(id).style.display = (map[tab] === id) ? '' : 'none';
+    });
     document.querySelectorAll('nav .tab').forEach(function(b){
       b.classList.toggle('active', b.getAttribute('data-tab') === tab);
     });
+    var v = $(map[tab]);
+    v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter');
     if (tab === 'set') renderSet();
     if (tab === 'stat') renderBill();
   }
@@ -996,6 +1122,7 @@
     b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
   });
   $('fabBtn').addEventListener('click', openSheet);
+  $('mascot').addEventListener('click', mascotTap);
   $('mask').addEventListener('click', closeSheet);
   $('typeExpense').addEventListener('click', function(){ setType('expense'); renderCats(); });
   $('typeIncome').addEventListener('click', function(){ setType('income'); renderCats(); });
